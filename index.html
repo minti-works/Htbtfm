@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday!</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main id="website">
+
+    <!-- PAGE 1: OPENING -->
+    <section id="page1" class="page active">
+      <img src="assets/page-1.png" alt="Birthday opening page">
+      <div class="loading-text">Loading...</div>
+    </section>
+
+    <!-- PAGE 2: FOUR PHOTO NAVIGATION -->
+    <section id="page2" class="page">
+      <img class="page-background" src="assets/page-2.png" alt="">
+
+      <div class="photo-grid">
+        <button class="nav-photo" data-target="page5" data-photo="assets/nav-top-left.jpg">
+          <img src="assets/nav-top-left.jpg" alt="Top left photo">
+        </button>
+
+        <button class="nav-photo" data-target="page6" data-photo="assets/nav-top-right.jpg">
+          <img src="assets/nav-top-right.jpg" alt="Top right photo">
+        </button>
+
+        <button class="nav-photo" data-target="page3" data-photo="assets/nav-bottom-left.jpg">
+          <img src="assets/nav-bottom-left.jpg" alt="Bottom left photo">
+        </button>
+
+        <button class="nav-photo" data-target="page7" data-photo="assets/nav-bottom-right.jpg">
+          <img src="assets/nav-bottom-right.jpg" alt="Bottom right photo">
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: LETTER -->
+    <section id="page3" class="page">
+      <img class="page-background" src="assets/page-3.png" alt="">
+      <div class="selected-background"></div>
+
+      <button id="letterButton" class="letter-button" aria-label="Open the letter">
+        <img src="assets/letter.png" alt="Birthday letter">
+      </button>
+    </section>
+
+    <!-- PAGE 4: LETTER CONTENT -->
+    <section id="page4" class="page">
+      <img class="page-background" src="assets/page-4.png" alt="">
+      <button class="back-button">← Back</button>
+    </section>
+
+    <!-- PAGE 5: PHOTO GALLERY -->
+    <section id="page5" class="page">
+      <img class="page-background" src="assets/page-5.png" alt="">
+      <div class="selected-background"></div>
+
+      <button class="back-button">← Back</button>
+
+      <div class="gallery" id="page5Gallery">
+        <img src="assets/page5-photo-1.jpg" alt="Photo 1" class="expandable">
+        <img src="assets/page5-photo-2.jpg" alt="Photo 2" class="expandable">
+        <img src="assets/page5-photo-3.jpg" alt="Photo 3" class="expandable">
+        <img src="assets/page5-photo-4.jpg" alt="Photo 4" class="expandable">
+      </div>
+    </section>
+
+    <!-- PAGE 6: PRESENT -->
+    <section id="page6" class="page">
+      <img class="page-background" src="assets/page-6.png" alt="">
+      <div class="selected-background"></div>
+
+      <button class="back-button">← Back</button>
+
+      <button id="giftButton" class="gift-button" aria-label="Open present">
+        <img src="assets/present.png" alt="Present">
+      </button>
+
+      <div id="videoArea" class="video-area">
+        <video id="birthdayVideo" controls playsinline>
+          Your browser does not support video.
+        </video>
+        <p>Add your video later by setting its file in script.js.</p>
+      </div>
+    </section>
+
+    <!-- PAGE 7: PHOTOS AND VIDEOS -->
+    <section id="page7" class="page">
+      <img class="page-background" src="assets/page-7.png" alt="">
+      <div class="selected-background"></div>
+
+      <button class="back-button">← Back</button>
+
+      <div class="gallery" id="page7Gallery">
+        <img src="assets/page7-photo-1.jpg" alt="Photo 1" class="expandable">
+        <img src="assets/page7-photo-2.jpg" alt="Photo 2" class="expandable">
+        <img src="assets/page7-photo-3.jpg" alt="Photo 3" class="expandable">
+
+        <video class="expandable" controls playsinline>
+          <source src="assets/page7-video-1.mp4" type="video/mp4">
+        </video>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.14.2/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
