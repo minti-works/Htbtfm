@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy birthday Bernice</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif}
+#stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.86vh);aspect-ratio:1366/768;overflow:hidden}
+.page{position:absolute;inset:0;background:center/100% 100% no-repeat;visibility:hidden;opacity:0}
+.page.on{visibility:visible;opacity:1}
+.spot{position:absolute;border:0;background-color:transparent;background-repeat:no-repeat;cursor:pointer}
+.hover{transition:transform .25s,filter .25s}
+.hover:hover,.hover:focus-visible{transform:scale(1.05);filter:drop-shadow(0 0 10px #fff)}
+#env,#gift{transition:filter .25s}
+.spot video{width:100%;height:100%;object-fit:cover;display:none;pointer-events:none}
+.back{position:absolute;right:2%;bottom:3%;z-index:3;border:0;border-radius:99px;padding:.5em 1.3em;background:#fff;color:#0c373f;font-weight:700;cursor:pointer;box-shadow:0 3px 12px #0005}
+#zoom{position:absolute;inset:0;z-index:9;display:none;background:#000c;cursor:zoom-out}
+#zoomBox{position:absolute;background-repeat:no-repeat}
+#zoomBox video{width:100%;height:100%;object-fit:contain;background:#000}
+#env{position:absolute;left:6%;top:69.3%;width:19.8%;height:23%;border:0;background:#eef5f8;cursor:pointer;perspective:600px}
+#env i{position:absolute;inset:0;display:block}
+#flap{background:#d5e6ee;clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;z-index:3}
+#front{background:#fff;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:2;filter:brightness(.97)}
+#paper{background:#fff;margin:6% 8%;border:1px solid #bcd;z-index:1}
+#badge{position:absolute;right:-8%;top:-14%;z-index:4;background:#fff;color:#0c373f;border-radius:50%;width:2em;line-height:2em;font-weight:700}
+#gift{position:absolute;left:41%;top:52%;width:18%;height:36%;border:0;background:none;cursor:pointer}
+#gift span{position:absolute;display:block;background:linear-gradient(90deg,#f4a9c4 42%,#fff 42% 58%,#f4a9c4 58%)}
+#box{left:8%;bottom:0;width:84%;height:62%;border-radius:4px}
+#lid{left:0;top:22%;width:100%;height:18%;border-radius:4px;box-shadow:0 4px 8px #0003}
+#gift #bow{left:35%;top:4%;width:30%;height:18%;background:radial-gradient(circle,#f4a9c4 30%,#fff 32% 65%,transparent 67%)}
+.bit{position:absolute;width:1%;aspect-ratio:1;left:50%;top:70%;pointer-events:none}
+#giftVideo{position:absolute;left:15%;top:10%;width:70%;height:80%;background:#000;display:none;z-index:2}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;padding:1em;z-index:10}
+@media (orientation:portrait){body::after{content:"Turn your phone sideways for a bigger view";position:fixed;bottom:5%;width:100%;text-align:center;color:#fff}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <section class="page on" id="p1"></section>
+  <section class="page" id="p2"></section>
+  <section class="page" id="p3">
+    <button id="env" class="hover" aria-label="Open the letter"><i id="paper"></i><i id="front"></i><i id="flap"></i><b id="badge">1</b></button>
+  </section>
+  <section class="page" id="p4"></section>
+  <section class="page" id="p5"></section>
+  <section class="page" id="p6">
+    <button id="gift" class="hover" aria-label="Open the present"><span id="box"></span><span id="lid"></span><span id="bow"></span></button>
+    <video id="giftVideo" src="gift.mp4" controls playsinline preload="metadata"></video>
+  </section>
+  <section class="page" id="p7"></section>
+  <div id="zoom"><div id="zoomBox"></div></div>
+  <div id="msg">Loading…</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const W = 1366, H = 768, $ = s => document.querySelector(s);
+const src = n => n + ".png";
+
+/* Page 2 photos: [x, y, width, height, page it opens] (Canva coordinates).
+   To swap where the two right-hand photos go, swap the 7 and the 6. */
+const MENU = [
+  [94,207,170,204,5],   // left: balloon field
+  [271,554,187,199,3],  // bottom left: water
+  [1070,45,172,207,7],  // top right: stars
+  [1125,314,174,208,6]  // lower right: bedroom
+];
+const PHOTOS = [
+  [117,51,165,165],[48,173,140,175],[129,558,142,178],[942,68,285,192],
+  [987,286,311,432],[575,147,321,180],[700,361,220,124],[700,501,225,146]
+];
+/* [x, y, width, height, optional video file] */
+const MEMORIES = [
+  [69,106,250,241,"video1.mp4"],
+  [346,476,188,181,"video2.mp4"],
+  [667,445,294,211]
+];
+
+/* Shows one region of a page image inside any element */
+function crop(el, page, [x,y,w,h]) {
+  el.style.backgroundImage = `url(${src(page)})`;
+  el.style.backgroundSize = `${W/w*100}% ${H/h*100}%`;
+  el.style.backgroundPosition = `${x/(W-w)*100}% ${y/(H-h)*100}%`;
+}
+const place = ([x,y,w,h]) => ({left:x/W*100+"%", top:y/H*100+"%", width:w/W*100+"%", height:h/H*100+"%"});
+
+function spot(page, rect, label, action) {
+  const b = document.createElement("button");
+  b.className = "spot hover";
+  b.setAttribute("aria-label", label);
+  Object.assign(b.style, place(rect));
+  crop(b, page, rect);
+  b.onclick = () => action(b);
+  $("#p"+page).append(b);
+  return b;
+}
+
+let current = 1, busy = false;
+function show(n) {
+  const old = $("#p"+current), next = $("#p"+n);
+  document.querySelectorAll("video").forEach(v => { if (old.contains(v)) v.pause(); });
+  current = n;
+  next.classList.add("on");
+  next.querySelectorAll(".spot video").forEach(v => v.play().catch(()=>{}));
+  if (n === 3) resetEnvelope();
+  if (n === 6) resetGift();
+  gsap.set(next,{zIndex:2}); gsap.set(old,{zIndex:1});
+  gsap.fromTo(next,{opacity:0,scale:1.06},{opacity:1,scale:1,duration:.7,
+    onComplete:()=>{ old.classList.remove("on"); gsap.set(old,{opacity:0}); busy=false; }});
+}
+function go(n) { if (!busy) { busy = true; show(n); } }
+
+/* Page 2: the photo grows to fill the screen, then its page appears */
+MENU.forEach(([x,y,w,h,to]) => spot(2,[x,y,w,h],"Open page "+to, b => {
+  if (busy) return; busy = true;
+  const fly = b.cloneNode();
+  fly.classList.remove("hover");
+  fly.style.zIndex = 5;
+  $("#stage").append(fly);
+  gsap.to(fly,{left:0,top:0,width:"100%",height:"100%",duration:.8,ease:"power2.inOut",
+    onComplete:()=>{ show(to); gsap.to(fly,{opacity:0,duration:.6,onComplete:()=>fly.remove()}); }});
+}));
+
+/* Pages 5 and 7: tap to enlarge, tap again to shrink back */
+let zoomed = null;
+function enlarge(page, rect, el) {
+  if (zoomed) return;
+  const box = $("#zoomBox"), stage = $("#stage"), [,, w, h] = rect;
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  const k = Math.min(sw*.9/w, sh*.92/h);
+  const from = {left:el.offsetLeft, top:el.offsetTop, width:el.offsetWidth, height:el.offsetHeight};
+  box.innerHTML = "";
+  crop(box, page, rect);
+  const small = el.querySelector("video");
+  if (small && small.style.display === "block") {
+    const big = document.createElement("video");
+    big.src = small.src; big.loop = true; big.playsInline = true;
+    box.append(big); big.play().catch(()=>{});
+    small.pause();
+  }
+  zoomed = {from, small};
+  $("#zoom").style.display = "block";
+  gsap.fromTo(box, from, {left:(sw-w*k)/2, top:(sh-h*k)/2, width:w*k, height:h*k, duration:.5, ease:"power3.out"});
+}
+$("#zoom").onclick = () => {
+  if (!zoomed) return;
+  gsap.to($("#zoomBox"), {...zoomed.from, duration:.4, onComplete:()=>{
+    if (zoomed.small) zoomed.small.play().catch(()=>{});
+    $("#zoomBox").innerHTML = ""; $("#zoom").style.display = "none"; zoomed = null;
+  }});
+};
+
+PHOTOS.forEach((r,i) => spot(5,r,"Enlarge photo "+(i+1), b => enlarge(5,r,b)));
+MEMORIES.forEach(([x,y,w,h,file],i) => {
+  const r = [x,y,w,h];
+  const b = spot(7,r,"Enlarge memory "+(i+1), el => enlarge(7,r,el));
+  if (file) {
+    const v = document.createElement("video");
+    v.muted = v.loop = v.playsInline = true; v.src = file;
+    v.onloadeddata = () => { v.style.display = "block"; if (current === 7) v.play().catch(()=>{}); };
+    b.append(v);
+  }
+});
+
+/* Back buttons */
+[[3,2],[4,3],[5,2],[6,2],[7,2]].forEach(([page,to]) => {
+  const b = document.createElement("button");
+  b.className = "back"; b.textContent = "Back";
+  b.onclick = () => go(to);
+  $("#p"+page).append(b);
+});
+
+/* Page 3: envelope opens, letter slides out, then page 4 */
+function resetEnvelope() { gsap.set(["#flap","#paper","#badge","#env"],{clearProps:"all"}); }
+$("#env").onclick = () => {
+  if (busy) return; busy = true;
+  gsap.timeline({onComplete:()=>show(4)})
+    .to("#badge",{scale:0,duration:.2})
+    .to("#flap",{rotationX:180,duration:.5})
+    .set("#flap",{zIndex:0})
+    .to("#paper",{yPercent:-75,duration:.6,ease:"power2.out"})
+    .to("#env",{scale:2.2,opacity:0,duration:.5});
+};
+
+/* Page 6: present opens, confetti bursts, then the video */
+const gv = $("#giftVideo");
+let opened = false;
+function resetGift() {
+  opened = false; gv.style.display = "none"; gv.currentTime = 0;
+  gsap.set(["#gift","#lid","#bow"],{clearProps:"all"});
+}
+$("#gift").onclick = () => {
+  if (opened) return; opened = true;
+  // unlock sound while we still have the tap
+  gv.play().then(()=>gv.pause()).catch(()=>{});
+  gsap.timeline()
+    .to("#gift",{keyframes:{rotation:[0,-7,7,-5,5,0]},duration:.6})
+    .to(["#lid","#bow"],{y:-$("#gift").clientHeight*.8,rotation:-35,opacity:0,duration:.7,ease:"power2.out"})
+    .add(confetti,"<")
+    .add(() => {
+      if (current !== 6 || gv.readyState === 0) return;
+      gv.style.display = "block"; gv.currentTime = 0; gv.play().catch(()=>{});
+      gsap.fromTo(gv,{scale:0},{scale:1,duration:.6});
+    },"+=.6");
+};
+function confetti() {
+  for (let i=0;i<50;i++) {
+    const c = document.createElement("i");
+    c.className = "bit";
+    c.style.background = ["#f4a9c4","#ffe08a","#9ed8ef","#fff"][i%4];
+    $("#p6").append(c);
+    gsap.to(c,{x:(Math.random()-.5)*$("#stage").clientWidth*.7, y:-Math.random()*$("#stage").clientHeight*.6,
+      rotation:Math.random()*500, opacity:0, duration:1.5, ease:"power2.out", onComplete:()=>c.remove()});
+  }
+}
+
+/* Load all pages, then hold page 1 for 3.5 seconds */
+Promise.all([1,2,3,4,5,6,7].map(n => new Promise((ok,no) => {
+  const img = new Image();
+  img.onload = ok; img.onerror = () => no(src(n));
+  img.src = src(n);
+}))).then(() => {
+  for (let n=1;n<=7;n++) $("#p"+n).style.backgroundImage = `url(${src(n)})`;
+  $("#msg").remove();
+  setTimeout(() => go(2), 3500);
+}).catch(file => $("#msg").textContent = "Add " + file + " to the same folder as index.html, then refresh.");
+</script>
+</body>
+</html>
